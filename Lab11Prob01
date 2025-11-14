@@ -1,0 +1,82 @@
+import java.io.*;
+
+public class Lab11Prob01 {
+
+    public static void main(String[] args) {
+        String inputFile = "people.dat";
+        String outputFile = "people-copy.dat";
+
+        // Step 1: Read and verify data from the original file
+        System.out.println("Reading data from " + inputFile + " and printing to console...");
+        readAndVerifyData(inputFile);
+
+        // Step 2: Copy the data to a new file
+        System.out.println("\nCopying data from " + inputFile + " to " + outputFile + "...");
+        copyFile(inputFile, outputFile);
+
+        // Step 3: Read and verify the data from the copied file
+        System.out.println("\nReading and verifying the copied data from " + outputFile + "...");
+        readAndVerifyData(outputFile);
+        
+        System.out.println("\nProcess complete.");
+    }
+
+    /**
+     * Reads data from a binary file and prints it to the console.
+     * Exits the read loop upon reaching the end of the file, caught by an EOFException.
+     * @param filename The name of the file to read.
+     */
+    private static void readAndVerifyData(String filename) {
+        // Use a try-with-resources block for automatic resource management
+        try (DataInputStream input = new DataInputStream(new FileInputStream(filename))) {
+            while (true) {
+                // Read a single record according to the specified format
+                int age = input.readInt();
+                String fullName = input.readUTF();
+                String address = input.readUTF();
+                int zipCode = input.readInt();
+                double salary = input.readDouble();
+
+                
+                System.out.println("Record: Age=" + age + ", Name=" + fullName + 
+                                   ", Address=" + address + ", Zip=" + zipCode + 
+                                   ", Salary=" + salary);
+            }
+        } catch (EOFException e) {
+
+            System.out.println("Finished reading file: " + filename);
+        } catch (FileNotFoundException e) {
+            System.err.println("File not found: " + filename);
+        } catch (IOException e) {
+            System.err.println("An I/O error occurred while reading: " + e.getMessage());
+        }
+    }
+
+  
+    private static void copyFile(String source, String destination) {
+        
+        try (DataInputStream input = new DataInputStream(new FileInputStream(source));
+             DataOutputStream output = new DataOutputStream(new FileOutputStream(destination))) {
+
+            while (true) {
+                
+                int age = input.readInt();
+                String fullName = input.readUTF();
+                String address = input.readUTF();
+                int zipCode = input.readInt();
+                double salary = input.readDouble();
+
+                output.writeInt(age);
+                output.writeUTF(fullName);
+                output.writeUTF(address);
+                output.writeInt(zipCode);
+                output.writeDouble(salary);
+            }
+        } catch (EOFException e) {
+
+            System.out.println("File copy successful.");
+        } catch (IOException e) {
+            System.err.println("An I/O error occurred during the copy: " + e.getMessage());
+        }
+    }
+}
